@@ -1,0 +1,564 @@
+<style>
+  :root {
+    --bg: var(--figma-color-bg, #ffffff);
+    --bg-2: var(--figma-color-bg-secondary, #f5f5f5);
+    --bg-3: var(--figma-color-bg-tertiary, #e6e6e6);
+    --text: var(--figma-color-text, #1e1e1e);
+    --text-2: var(--figma-color-text-secondary, #757575);
+    --border: var(--figma-color-border, #e6e6e6);
+    --red: #e60023;
+    --red-hover: #c8001e;
+    --green: var(--figma-color-text-success, #14ae5c);
+    --danger: var(--figma-color-text-danger, #dc3412);
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 12px/1.4 Inter, system-ui, -apple-system, sans-serif; padding: 16px; }
+
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand-sub { color: var(--text-2); font-size: 11px; }
+
+  .label { display: block; font-size: 11px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+
+  .field { position: relative; display: flex; align-items: center; margin-bottom: 14px; }
+  .field svg.lead { position: absolute; left: 10px; color: var(--text-2); pointer-events: none; }
+  .field input {
+    width: 100%; height: 36px; padding: 0 32px 0 32px; font: inherit; color: var(--text);
+    background: var(--bg-2); border: 1px solid transparent; border-radius: var(--radius); outline: none;
+    transition: border-color .15s, background .15s;
+  }
+  .field input::placeholder { color: var(--text-2); }
+  .field input:focus { background: var(--bg); border-color: var(--red); }
+  .field.valid input { border-color: var(--green); }
+  .field.invalid input { border-color: var(--danger); }
+  .clear {
+    position: absolute; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--text-2); cursor: pointer; display: none; font-size: 14px; line-height: 1;
+  }
+  .clear:hover { background: var(--bg-3); color: var(--text); }
+  .field.has-value .clear { display: block; }
+
+  .segmented { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; background: var(--bg-2); border-radius: var(--radius); margin-bottom: 14px; }
+  .segmented button {
+    height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2);
+    font: inherit; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background .15s, color .15s;
+  }
+  .segmented button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+  .gif-opts { display: none; margin-bottom: 14px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+  .gif-opts.show { display: block; }
+  .presets { display: flex; gap: 6px; margin-bottom: 10px; }
+  .presets button {
+    flex: 1; height: 26px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg);
+    color: var(--text); font: inherit; cursor: pointer;
+  }
+  .presets button.active { border-color: var(--red); color: var(--red); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .num { display: flex; align-items: center; height: 30px; background: var(--bg-2); border-radius: 6px; padding: 0 8px; border: 1px solid transparent; }
+  .num:focus-within { border-color: var(--red); background: var(--bg); }
+  .num span { color: var(--text-2); font-size: 11px; white-space: nowrap; }
+  .num input { width: 100%; border: 0; background: transparent; color: var(--text); font: inherit; text-align: right; outline: none; padding: 0 4px; }
+  .num input::-webkit-inner-spin-button { display: none; }
+  .num select {
+    width: 100%; border: 0; background: transparent; color: var(--text); font: inherit; text-align: right;
+    text-align-last: right; outline: none; cursor: pointer; padding: 0 2px; appearance: none;
+  }
+  .num select option { background: var(--bg); color: var(--text); }
+  .num .caret { margin-left: 2px; color: var(--text-2); pointer-events: none; }
+  .num.off { opacity: .4; }
+  .full { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; cursor: pointer; }
+  .full input { display: none; }
+  .switch { position: relative; width: 28px; height: 16px; border-radius: 8px; background: var(--bg-3); transition: background .15s; flex: none; }
+  .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+  .full input:checked + .switch { background: var(--red); }
+  .full input:checked + .switch::after { transform: translateX(12px); }
+  .full input:disabled + .switch { opacity: .5; }
+  .hint { margin-top: 8px; color: var(--text-2); font-size: 11px; }
+
+  .primary {
+    width: 100%; height: 36px; border: 0; border-radius: var(--radius); background: var(--red); color: #fff;
+    font: inherit; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background .15s, opacity .15s;
+  }
+  .primary:hover:not(:disabled) { background: var(--red-hover); }
+  .primary:disabled { opacity: .45; cursor: default; }
+  .primary.busy:disabled { opacity: .85; }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+  .primary.busy .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status { display: none; margin-top: 12px; padding: 10px 12px; border-radius: var(--radius); background: var(--bg-2); }
+  .status.show { display: block; }
+  .status-row { display: flex; align-items: flex-start; gap: 8px; }
+  .status-icon { flex: none; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; margin-top: 1px; }
+  .status.info .status-icon { background: var(--text-2); }
+  .status.success .status-icon { background: var(--green); }
+  .status.error .status-icon { background: var(--danger); }
+  .status.error .status-text { color: var(--danger); }
+  .bar { height: 4px; margin-top: 8px; background: var(--bg-3); border-radius: 2px; overflow: hidden; display: none; }
+  .bar.show { display: block; }
+  .bar div { height: 100%; width: 0; background: var(--red); transition: width .2s; }
+
+  .footer { margin-top: 12px; text-align: center; color: var(--text-2); font-size: 11px; }
+  kbd { font: inherit; padding: 0 4px; border: 1px solid var(--border); border-radius: 4px; }
+</style>
+
+<div class="brand">
+  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.5" fill="none" stroke="#e60023" stroke-width="4" />
+  </svg>
+  <div>
+    <div class="brand-name">PinFigma</div>
+    <div class="brand-sub">Pinterest videos &amp; GIFs, straight to your canvas</div>
+  </div>
+</div>
+
+<span class="label">Import as</span>
+<div class="segmented" role="group" aria-label="Import as">
+  <button data-kind="video" aria-pressed="true">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+    Video
+  </button>
+  <button data-kind="gif" aria-pressed="false">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /></svg>
+    GIF
+  </button>
+</div>
+
+<label class="label" for="link">Pinterest link</label>
+<div class="field" id="field">
+  <svg class="lead" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </svg>
+  <input id="link" type="text" placeholder="pin.it/… or pinterest.com/pin/…" autocomplete="off" spellcheck="false" />
+  <button class="clear" id="clear" title="Clear" aria-label="Clear link">×</button>
+</div>
+
+<div class="gif-opts" id="gifopts">
+  <div class="presets">
+    <button data-preset="small">Small</button>
+    <button data-preset="medium" class="active">Medium</button>
+    <button data-preset="large">Large</button>
+  </div>
+  <label class="full">
+    <span>Use full video length</span>
+    <input id="full" type="checkbox" />
+    <span class="switch"></span>
+  </label>
+  <div class="grid">
+    <label class="num" id="gsbox"><span>Start</span><input id="gs" type="number" value="0" min="0" step="0.5" /><span>s</span></label>
+    <label class="num" id="glbox"><span>Length</span><input id="gl" type="number" value="6" min="0.5" max="60" step="0.5" /><span>s</span></label>
+    <label class="num"><span>Width</span><input id="gw" type="number" value="480" min="64" max="1200" /><span>px</span></label>
+    <label class="num"><span>FPS</span>
+      <select id="fps">
+        <option value="5">5</option>
+        <option value="8">8</option>
+        <option value="10" selected>10</option>
+        <option value="12">12</option>
+        <option value="15">15</option>
+        <option value="20">20</option>
+        <option value="24">24</option>
+        <option value="30">30</option>
+      </select>
+      <span class="caret">▾</span>
+    </label>
+  </div>
+  <div class="hint" id="gifhint"></div>
+</div>
+
+<button class="primary" id="go" disabled>
+  <span class="spinner"></span>
+  <span id="golabel">Import to canvas</span>
+</button>
+
+<div class="status" id="status">
+  <div class="status-row">
+    <div class="status-icon" id="sicon"></div>
+    <div class="status-text" id="stext"></div>
+  </div>
+  <div class="bar" id="bar"><div id="barfill"></div></div>
+</div>
+
+<div class="footer">Copy a pin link, then press <kbd id="pastekey">Ctrl+V</kbd> here to import</div>
+
+<script>
+const WORKER = 'https://fragrant-tree-366e.bereketdaniel25.workers.dev';
+const $ = (id) => document.getElementById(id);
+const tick = () => new Promise((r) => setTimeout(r, 0));
+let mode = 'video';
+let busy = false;
+const kind = () => mode;
+
+// ---------- auto-resize the plugin window ----------
+const fit = () => parent.postMessage({ pluginMessage: { type: 'resize', height: document.documentElement.scrollHeight } }, '*');
+new ResizeObserver(fit).observe(document.body);
+
+// ---------- status ----------
+function setStatus(text, type = 'info', progress = null) {
+  const s = $('status');
+  s.className = 'status show ' + type;
+  $('sicon').textContent = type === 'success' ? '✓' : type === 'error' ? '!' : 'i';
+  $('stext').textContent = text;
+  $('bar').classList.toggle('show', progress !== null);
+  if (progress !== null) $('barfill').style.width = Math.round(progress * 100) + '%';
+}
+const clearStatus = () => ($('status').className = 'status');
+
+// ---------- link field ----------
+const PIN_RE = /^(https?:\/\/)?([a-z0-9-]+\.)*(pinterest\.[a-z.]+\/pin\/|pin\.it\/)\S+/i;
+function normalise(link) {
+  link = link.trim();
+  return /^https?:\/\//i.test(link) ? link : 'https://' + link;
+}
+function validate() {
+  const v = $('link').value.trim();
+  const ok = PIN_RE.test(v);
+  $('field').classList.toggle('has-value', !!v);
+  $('field').classList.toggle('valid', ok);
+  $('field').classList.toggle('invalid', !!v && !ok);
+  $('go').disabled = busy || !ok;
+  return ok;
+}
+$('link').addEventListener('input', () => { validate(); if (!busy) clearStatus(); });
+$('link').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('go').disabled) $('go').click(); });
+$('clear').onclick = () => { $('link').value = ''; validate(); clearStatus(); $('link').focus(); };
+$('link').focus();
+
+const PASTE_KEY = (/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl') + '+V';
+
+// Pulls the first Pinterest link out of whatever was copied and imports it straight away.
+function usePasted(text) {
+  const found = (text || '').match(/(https?:\/\/)?([a-z0-9-]+\.)*(pinterest\.[a-z.]+\/pin\/|pin\.it\/)[^\s"'<>]+/i);
+  $('link').value = found ? found[0] : (text || '').trim();
+  validate();
+  if (found) $('go').click();
+  else if (text) setStatus('That doesn’t look like a Pinterest link.', 'error');
+  $('link').focus();
+}
+// Catch Ctrl/⌘+V anywhere in the plugin window, not just inside the link box.
+document.addEventListener('paste', (e) => {
+  if (busy || e.target.closest('.num')) return;
+  const text = e.clipboardData && e.clipboardData.getData('text');
+  if (!text) return;
+  e.preventDefault();
+  usePasted(text);
+});
+$('pastekey').textContent = PASTE_KEY;
+
+// ---------- mode ----------
+document.querySelectorAll('.segmented button').forEach((b) => {
+  b.onclick = () => {
+    mode = b.dataset.kind;
+    document.querySelectorAll('.segmented button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    $('gifopts').classList.toggle('show', mode === 'gif');
+    updateHint();
+  };
+});
+
+// ---------- GIF presets ----------
+const PRESETS = {
+  small: { gw: 320, fps: 8, gl: 4 },
+  medium: { gw: 480, fps: 10, gl: 6 },
+  large: { gw: 720, fps: 15, gl: 8 },
+};
+document.querySelectorAll('.presets button').forEach((b) => {
+  b.onclick = () => {
+    const p = PRESETS[b.dataset.preset];
+    for (const k in p) $(k).value = p[k];
+    document.querySelectorAll('.presets button').forEach((x) => x.classList.toggle('active', x === b));
+    updateHint();
+  };
+});
+['gs', 'gl', 'gw', 'fps'].forEach((id) => $(id).addEventListener('input', () => {
+  document.querySelectorAll('.presets button').forEach((x) => {
+    const p = PRESETS[x.dataset.preset];
+    x.classList.toggle('active', Object.keys(p).every((k) => +$(k).value === p[k]));
+  });
+  updateHint();
+}));
+$('full').addEventListener('change', () => {
+  const on = $('full').checked;
+  $('gs').disabled = on; $('gl').disabled = on;
+  $('gsbox').classList.toggle('off', on); $('glbox').classList.toggle('off', on);
+  updateHint();
+});
+function updateHint() {
+  if ($('full').checked) {
+    $('gifhint').textContent = `Whole video at ${$('fps').value} fps (up to ${MAX_GIF_SECONDS}s) · long videos take more time to make`;
+    return;
+  }
+  const frames = Math.max(1, Math.floor((+$('gl').value || 0) * (+$('fps').value || 0)));
+  $('gifhint').textContent = `${frames} frames · bigger and longer GIFs take more time to make`;
+}
+const MAX_GIF_SECONDS = 60;
+updateHint();
+
+// ---------- helper (Cloudflare Worker) ----------
+const MAX_BYTES = 100 * 1024 * 1024;
+async function resolvePin(link) {
+  const r = await fetch(`${WORKER}/resolve?url=${encodeURIComponent(link)}`, { signal: AbortSignal.timeout(20000) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Helper returned ${r.status}`);
+  return d;
+}
+async function download(mediaUrl) {
+  const r = await fetch(`${WORKER}/proxy?url=${encodeURIComponent(mediaUrl)}`, { signal: AbortSignal.timeout(120000) });
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(d.error || `Download failed (${r.status})`);
+  }
+  const total = +r.headers.get('Content-Length') || 0;
+  if (total > MAX_BYTES) throw new Error('The file is larger than 100 MB.');
+  if (!total || !r.body) return r.blob();
+  const reader = r.body.getReader();
+  const chunks = [];
+  let got = 0, lastPaint = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    if (got > MAX_BYTES) { reader.cancel(); throw new Error('The file is larger than 100 MB.'); }
+    const now = performance.now();
+    if (now - lastPaint > 100) { // update the progress bar ~10× a second, not on every chunk
+      lastPaint = now;
+      setStatus(`Downloading… ${(got / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`, 'info', got / total);
+    }
+  }
+  return new Blob(chunks, { type: r.headers.get('Content-Type') || '' });
+}
+
+// ---------- media helpers ----------
+const isGif = (b) => b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46;
+const gifSize = (b) => ({ width: b[6] | (b[7] << 8), height: b[8] | (b[9] << 8) });
+
+function loadVideo(blob) {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement('video');
+    const url = URL.createObjectURL(blob);
+    v.muted = true;
+    v.preload = 'auto';
+    v.onloadeddata = () => resolve(v);
+    v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read this video.')); };
+    v.src = url;
+  });
+}
+// Frees the decoded video's memory once we're done with it.
+function releaseVideo(v) {
+  const url = v.src;
+  v.removeAttribute('src');
+  v.load();
+  URL.revokeObjectURL(url);
+}
+const seek = (v, t) => new Promise((r) => { v.onseeked = () => r(); v.currentTime = Math.max(0.001, t); });
+
+// ---------- GIF encoder ----------
+class Bytes {
+  constructor() { this.buf = new Uint8Array(1 << 20); this.n = 0; }
+  ensure(k) {
+    if (this.n + k <= this.buf.length) return;
+    const b = new Uint8Array(Math.max(this.buf.length * 2, this.n + k));
+    b.set(this.buf.subarray(0, this.n));
+    this.buf = b;
+  }
+  byte(x) { this.ensure(1); this.buf[this.n++] = x; }
+  u16(x) { this.byte(x & 255); this.byte((x >> 8) & 255); }
+  str(s) { for (const c of s) this.byte(c.charCodeAt(0)); }
+  bytes(a) { this.ensure(a.length); this.buf.set(a, this.n); this.n += a.length; }
+  done() { return this.buf.slice(0, this.n); }
+}
+
+// LZW dictionary as flat typed arrays instead of a Map: much faster for big frames.
+// A "generation" stamp makes clearing the dictionary free.
+const LZW_CODES = new Uint16Array(1 << 20);
+const LZW_STAMP = new Uint32Array(1 << 20);
+let lzwGen = 0;
+
+function lzw(idx, out) {
+  let size = 9, next = 258, cur = 0, bits = 0, bl = 0;
+  let gen = ++lzwGen;
+  const block = new Uint8Array(255);
+  const pushByte = (b) => {
+    block[bl++] = b;
+    if (bl === 255) { out.byte(255); out.bytes(block); bl = 0; }
+  };
+  const emit = (c) => {
+    cur |= c << bits; bits += size;
+    while (bits >= 8) { pushByte(cur & 255); cur >>>= 8; bits -= 8; }
+  };
+  emit(256);
+  let prefix = idx[0];
+  for (let i = 1; i < idx.length; i++) {
+    const k = idx[i], key = (prefix << 8) | k;
+    if (LZW_STAMP[key] === gen) { prefix = LZW_CODES[key]; continue; }
+    emit(prefix);
+    if (next === 4096) { emit(256); gen = ++lzwGen; size = 9; next = 258; }
+    else { if (next >= (1 << size)) size++; LZW_STAMP[key] = gen; LZW_CODES[key] = next++; }
+    prefix = k;
+  }
+  emit(prefix); emit(257);
+  if (bits > 0) pushByte(cur & 255);
+  if (bl) { out.byte(bl); out.bytes(block.subarray(0, bl)); }
+}
+
+// Picks the 256 most common colours from a few sample frames (no dithering).
+async function buildPalette(v, ctx, w, h, times) {
+  const sum = new Float64Array(4096 * 3), cnt = new Uint32Array(4096);
+  for (const t of times) {
+    await seek(v, t);
+    ctx.drawImage(v, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < d.length; i += 8) {
+      const k = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+      cnt[k]++; sum[k * 3] += d[i]; sum[k * 3 + 1] += d[i + 1]; sum[k * 3 + 2] += d[i + 2];
+    }
+  }
+  const bins = [...cnt.keys()].filter((k) => cnt[k]).sort((a, b) => cnt[b] - cnt[a]).slice(0, 256);
+  const pal = new Uint8Array(768);
+  bins.forEach((k, i) => {
+    pal[i * 3] = sum[k * 3] / cnt[k];
+    pal[i * 3 + 1] = sum[k * 3 + 1] / cnt[k];
+    pal[i * 3 + 2] = sum[k * 3 + 2] / cnt[k];
+  });
+  const n = Math.max(1, bins.length);
+  const lut = new Uint8Array(32768);
+  for (let c = 0; c < 32768; c++) {
+    const r = ((c >> 10) << 3) | 4, g = (((c >> 5) & 31) << 3) | 4, b = ((c & 31) << 3) | 4;
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < n; i++) {
+      const dr = r - pal[i * 3], dg = g - pal[i * 3 + 1], db = b - pal[i * 3 + 2];
+      const dd = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+      if (dd < bd) { bd = dd; best = i; }
+    }
+    lut[c] = best;
+  }
+  return { pal, lut };
+}
+
+async function videoToGif(v, o) {
+  const w = Math.max(16, Math.round(Math.min(o.width, v.videoWidth)));
+  const h = Math.max(16, Math.round((v.videoHeight * w) / v.videoWidth));
+  const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : (o.full ? MAX_GIF_SECONDS : o.start + o.length);
+  const start = o.full ? 0 : Math.min(Math.max(0, o.start), Math.max(0, dur - 0.1));
+  const end = Math.min(dur, start + (o.full ? MAX_GIF_SECONDS : o.length));
+  const fps = Math.min(30, Math.max(1, o.fps));
+  const count = Math.max(1, Math.floor((end - start) * fps));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  setStatus('Picking colours…', 'info', 0);
+  const samples = [0, 0.25, 0.5, 0.75, 0.98].map((f) => start + f * (end - start));
+  const { pal, lut } = await buildPalette(v, ctx, w, h, samples);
+
+  const out = new Bytes();
+  out.str('GIF89a'); out.u16(w); out.u16(h);
+  out.byte(0xf7); out.byte(0); out.byte(0);
+  out.bytes(pal);
+  out.byte(0x21); out.byte(0xff); out.byte(11); out.str('NETSCAPE2.0');
+  out.byte(3); out.byte(1); out.u16(0); out.byte(0);
+
+  const delay = Math.max(2, Math.round(100 / fps));
+  const idx = new Uint8Array(w * h);
+  for (let f = 0; f < count; f++) {
+    setStatus(`Making GIF… frame ${f + 1} of ${count}`, 'info', (f + 1) / count);
+    await seek(v, start + f / fps);
+    ctx.drawImage(v, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    for (let p = 0, i = 0; p < idx.length; p++, i += 4) {
+      idx[p] = lut[((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)];
+    }
+    out.byte(0x21); out.byte(0xf9); out.byte(4); out.byte(0x04); out.u16(delay); out.byte(0); out.byte(0);
+    out.byte(0x2c); out.u16(0); out.u16(0); out.u16(w); out.u16(h); out.byte(0);
+    out.byte(8);
+    lzw(idx, out);
+    out.byte(0);
+    await tick();
+  }
+  out.byte(0x3b);
+  return out.done();
+}
+
+// ---------- talk to Figma ----------
+let pending = null;
+function place(k, bytes, size, name) {
+  return new Promise((resolve, reject) => {
+    pending = { resolve, reject };
+    parent.postMessage({ pluginMessage: { type: 'import', kind: k, bytes, width: size.width, height: size.height, name } }, '*');
+  });
+}
+onmessage = (e) => {
+  const m = e.data.pluginMessage;
+  if (!m || !pending) return;
+  const p = pending; pending = null;
+  m.type === 'done' ? p.resolve() : p.reject(new Error(m.message));
+};
+
+async function importBlob(blob, name) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  if (isGif(bytes)) {
+    setStatus('Adding to canvas…');
+    await place('gif', bytes, gifSize(bytes), name);
+    return kind() === 'video' ? 'Added to canvas. This pin is a GIF, so it went in as a GIF.' : 'Added to canvas.';
+  }
+  const v = await loadVideo(blob);
+  try {
+    if (kind() === 'video') {
+      setStatus('Adding to canvas…');
+      await place('video', bytes, { width: v.videoWidth, height: v.videoHeight }, name);
+      return 'Added to canvas.';
+    }
+    const gif = await videoToGif(v, {
+      fps: +$('fps').value || 10,
+      width: +$('gw').value || 480,
+      start: +$('gs').value || 0,
+      length: +$('gl').value || 6,
+      full: $('full').checked,
+    });
+    setStatus(`Adding to canvas… (${(gif.length / 1048576).toFixed(1)} MB)`);
+    await place('gif', gif, gifSize(gif), name);
+    return 'Added to canvas.';
+  } finally {
+    releaseVideo(v);
+  }
+}
+
+const friendly = (e) =>
+  e && e.name === 'TimeoutError' ? 'This is taking too long. Check your connection and try again.'
+  : e && e.name === 'TypeError' ? 'Could not reach the PinFigma helper. Check your connection.'
+  : (e && e.message) || String(e);
+
+function setBusy(on) {
+  busy = on;
+  $('go').classList.toggle('busy', on);
+  $('golabel').textContent = on ? 'Importing…' : 'Import to canvas';
+  $('link').disabled = on;
+  document.querySelectorAll('.segmented button, .presets button, #gw, #fps, #full').forEach((el) => (el.disabled = on));
+  $('gs').disabled = $('gl').disabled = on || $('full').checked;
+  validate();
+}
+
+$('go').onclick = async () => {
+  if (!validate() || busy) return;
+  setBusy(true);
+  try {
+    setStatus('Finding the media on Pinterest…');
+    const pin = await resolvePin(normalise($('link').value));
+    const mediaUrl = kind() === 'gif' ? pin.gif || pin.video : pin.video || pin.gif;
+    if (!mediaUrl) throw new Error('No video or GIF found on this pin.');
+    setStatus('Downloading…', 'info', 0);
+    const blob = await download(mediaUrl);
+    setStatus(await importBlob(blob, pin.title), 'success');
+    $('link').value = '';
+  } catch (e) {
+    setStatus(friendly(e), 'error');
+  } finally {
+    setBusy(false);
+    $('link').focus();
+  }
+};
+</script>
